@@ -1,26 +1,29 @@
 import { useState } from "react";
-import { Shield, Sparkles, Download, RotateCcw, Loader2, AlertCircle } from "lucide-react";
+import {
+  Sparkles,
+  Download,
+  RotateCcw,
+  Loader2,
+  AlertCircle,
+  Database,
+  HardDrive,
+  ShieldCheck,
+} from "lucide-react";
+import Sidebar from "./components/Sidebar";
+import KpiStrip from "./components/KpiStrip";
 import UploadZone from "./components/UploadZone";
 import RiskGauge from "./components/RiskGauge";
 import RulesTable from "./components/RulesTable";
 import EmailDraftModal from "./components/EmailDraftModal";
 import { uploadAndAnalyze, analyzeSample, generateEmail } from "./services/api";
 
-const STEPS = [
-  "1. Upload PDF",
-  "2. 6-Rule Audit",
-  "3. Fix Plan",
-  "4. HR Escalation",
-];
-
 export default function App() {
   const [stage, setStage] = useState("idle"); // idle | uploading | analyzing | result
+  const [activeTab, setActiveTab] = useState("audit"); // audit | rules | roadmap | telemetry
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [emailData, setEmailData] = useState(null);
   const [emailLoading, setEmailLoading] = useState(false);
-
-  const activeStep = emailData ? 3 : result ? 2 : stage === "analyzing" ? 1 : 0;
 
   const handleFile = async (file) => {
     setError("");
@@ -28,6 +31,7 @@ export default function App() {
       const data = await uploadAndAnalyze(file, setStage);
       setResult(data);
       setStage("result");
+      setActiveTab("audit");
     } catch (err) {
       setError(err.message || "Could not analyze PDF.");
       setStage("idle");
@@ -40,6 +44,7 @@ export default function App() {
       const data = await analyzeSample(sampleName, setStage);
       setResult(data);
       setStage("result");
+      setActiveTab("audit");
     } catch (err) {
       setError(err.message || "Could not run sample audit.");
       setStage("idle");
@@ -80,52 +85,66 @@ export default function App() {
 
   const reset = () => {
     setStage("idle");
+    setActiveTab("audit");
     setResult(null);
     setEmailData(null);
     setError("");
   };
 
+  const prioritizedFixes = result
+    ? [...result.rules]
+        .filter((r) => r.status !== "PASS")
+        .sort((a, b) => b.weight - a.weight)
+    : [];
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
-              <Shield className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <div className="text-base font-bold leading-tight">PFGuard</div>
-              <div className="text-[11px] text-slate-400">
-                EPFO Claim Rejection Risk &amp; Compliance Analyzer
-              </div>
-            </div>
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-900">
+      <Sidebar activeTab={activeTab} onTabChange={setActiveTab} result={result} />
+
+      <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+              Pre-Claim Risk Intelligence
+            </h1>
+            <p className="text-xs text-slate-500">
+              Serverless EPFO compliance analyzer powered by S3, Lambda, DynamoDB &amp; Bedrock
+            </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs font-medium">
-            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300 border border-emerald-500/30">
-              AWS Serverless
-            </span>
-            <span className="rounded-full bg-blue-500/15 px-3 py-1 text-blue-300 border border-blue-500/30">
-              24h S3 Auto-Delete
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-6 space-y-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {STEPS.map((label, idx) => (
-            <div
-              key={label}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                idx <= activeStep
-                  ? "border-blue-200 bg-blue-50 text-blue-800"
-                  : "border-slate-200 bg-white text-slate-400"
-              }`}
-            >
-              {label}
+          {stage === "result" && result && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                New Audit
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export JSON
+              </button>
+              <button
+                type="button"
+                disabled={emailLoading}
+                onClick={handleGenerateEmail}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+              >
+                {emailLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                Draft HR Email
+              </button>
             </div>
-          ))}
+          )}
         </div>
 
         {error && (
@@ -150,63 +169,96 @@ export default function App() {
         )}
 
         {stage === "idle" && (
-          <UploadZone
-            onFileSelect={handleFile}
-            onSampleSelect={handleSample}
-            disabled={false}
-          />
+          <UploadZone onFileSelect={handleFile} onSampleSelect={handleSample} disabled={false} />
         )}
 
         {stage === "result" && result && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Compliance Audit Report</h2>
-                <p className="text-xs text-slate-500">
-                  Deterministic 6-rule inspection completed on AWS Lambda &amp; logged to DynamoDB.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  Analyze Another PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadJson}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <Download className="h-4 w-4" />
-                  Download JSON
-                </button>
-                <button
-                  type="button"
-                  disabled={emailLoading}
-                  onClick={handleGenerateEmail}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
-                >
-                  {emailLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                  Generate HR Escalation Email
-                </button>
-              </div>
-            </div>
+          <div className="space-y-6">
+            <KpiStrip result={result} />
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-4">
-                <RiskGauge result={result} />
+            {activeTab === "audit" && (
+              <div className="grid gap-6 xl:grid-cols-12">
+                <div className="xl:col-span-4">
+                  <RiskGauge result={result} />
+                </div>
+                <div className="xl:col-span-8">
+                  <RulesTable rules={result.rules} />
+                </div>
               </div>
-              <div className="lg:col-span-8">
-                <RulesTable rules={result.rules} />
+            )}
+
+            {activeTab === "rules" && <RulesTable rules={result.rules} />}
+
+            {activeTab === "roadmap" && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Fix Priority Roadmap (Ordered by Rejection Impact)
+                </h3>
+                {prioritizedFixes.length === 0 ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                    <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                    Zero blockers detected — your EPFO passbook is claim ready!
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {prioritizedFixes.map((rule, index) => (
+                      <div
+                        key={rule.rule_id}
+                        className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                      >
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                          {index + 1}
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-sm font-bold text-slate-900">
+                            {rule.rule_id}: {rule.name}{" "}
+                            <span className="text-xs font-semibold text-red-600">
+                              ({rule.weight}% Risk)
+                            </span>
+                          </div>
+                          <div className="text-xs text-slate-600">{rule.fix_action}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
+
+            {activeTab === "telemetry" && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Live AWS Cloud &amp; Privacy Trace
+                </h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                      <HardDrive className="h-4 w-4 text-blue-600" />
+                      Amazon S3 Pre-Signed Storage
+                    </div>
+                    <div className="font-mono text-xs text-slate-600 break-all">
+                      s3://pfguard-uploads-726016642612/{result.s3_key}
+                    </div>
+                    <div className="text-xs font-medium text-emerald-600">
+                      Lifecycle Policy: Auto-deletes after 24 hours
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                      <Database className="h-4 w-4 text-blue-600" />
+                      Amazon DynamoDB Masked Audit
+                    </div>
+                    <div className="font-mono text-xs text-slate-600">
+                      Table: PFGuard_Audits • Audit ID: {result.audit_id}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      Stored Profile: {result.masked_profile?.name} ({result.masked_profile?.uan})
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>
