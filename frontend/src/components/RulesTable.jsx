@@ -1,0 +1,95 @@
+import { useState } from "react";
+import { CheckCircle2, XCircle, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+
+const ORDER = { FAIL: 0, WARN: 1, PASS: 2 };
+
+const STATUS_META = {
+  FAIL: {
+    icon: XCircle,
+    badge: "bg-red-100 text-red-800 border-red-200",
+    border: "border-red-200",
+    iconColor: "text-red-600",
+  },
+  WARN: {
+    icon: AlertTriangle,
+    badge: "bg-amber-100 text-amber-800 border-amber-200",
+    border: "border-amber-200",
+    iconColor: "text-amber-600",
+  },
+  PASS: {
+    icon: CheckCircle2,
+    badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    border: "border-slate-200",
+    iconColor: "text-emerald-600",
+  },
+};
+
+export default function RulesTable({ rules = [] }) {
+  const sorted = [...rules].sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
+  const [expanded, setExpanded] = useState(() => {
+    const initial = {};
+    for (const r of sorted) {
+      if (r.status !== "PASS") initial[r.rule_id] = true;
+    }
+    return initial;
+  });
+
+  const toggle = (id) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  return (
+    <div className="space-y-2.5">
+      {sorted.map((rule) => {
+        const meta = STATUS_META[rule.status] || STATUS_META.PASS;
+        const Icon = meta.icon;
+        const isOpen = !!expanded[rule.rule_id];
+
+        return (
+          <div
+            key={rule.rule_id}
+            className={`rounded-xl border bg-white p-4 shadow-xs transition ${meta.border}`}
+          >
+            <button
+              type="button"
+              onClick={() => toggle(rule.rule_id)}
+              className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <Icon className={`h-5 w-5 shrink-0 ${meta.iconColor}`} />
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-500">
+                      {rule.rule_id}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-900">{rule.name}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.badge}`}>
+                      {rule.status}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-600">{rule.reason}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                  {rule.weight}%
+                </span>
+                {isOpen ? (
+                  <ChevronUp className="h-4 w-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+
+            {isOpen && (
+              <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700 border border-slate-100">
+                <span className="font-semibold text-slate-900">Recommended Fix: </span>
+                {rule.fix_action}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
