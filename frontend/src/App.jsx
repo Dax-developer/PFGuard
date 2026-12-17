@@ -101,10 +101,10 @@ export default function App() {
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-900">
       <Sidebar activeTab={activeTab} onTabChange={setActiveTab} result={result} />
 
-      <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+      <main className="flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-8 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
               Pre-Claim Risk Intelligence
             </h1>
             <p className="text-xs text-slate-500">
@@ -117,7 +117,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 New Audit
@@ -125,7 +125,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleDownloadJson}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export JSON
@@ -134,7 +134,7 @@ export default function App() {
                 type="button"
                 disabled={emailLoading}
                 onClick={handleGenerateEmail}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
               >
                 {emailLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -148,16 +148,16 @@ export default function App() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <div className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-800">
             <AlertCircle className="h-5 w-5 shrink-0 text-red-600" />
-            <span>{error}</span>
+            <span className="break-words">{error}</span>
           </div>
         )}
 
         {(stage === "uploading" || stage === "analyzing") && (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-xs">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-xs">
             <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-            <h3 className="mt-4 text-base font-semibold text-slate-900">
+            <h3 className="mt-4 text-sm sm:text-base font-semibold text-slate-900">
               {stage === "uploading"
                 ? "Uploading PDF securely to Amazon S3..."
                 : "Running 6 EPFO compliance rules on AWS Lambda..."}
@@ -173,11 +173,11 @@ export default function App() {
         )}
 
         {stage === "result" && result && (
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             <KpiStrip result={result} />
 
             {activeTab === "audit" && (
-              <div className="grid gap-6 xl:grid-cols-12">
+              <div className="grid gap-5 xl:grid-cols-12">
                 <div className="xl:col-span-4">
                   <RiskGauge result={result} />
                 </div>
@@ -196,7 +196,7 @@ export default function App() {
                 </h3>
                 {prioritizedFixes.length === 0 ? (
                   <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-                    <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                    <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" />
                     Zero blockers detected — your EPFO passbook is claim ready!
                   </div>
                 ) : (
@@ -209,14 +209,14 @@ export default function App() {
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
                           {index + 1}
                         </div>
-                        <div className="space-y-1">
+                        <div className="min-w-0 space-y-1">
                           <div className="text-sm font-bold text-slate-900">
                             {rule.rule_id}: {rule.name}{" "}
                             <span className="text-xs font-semibold text-red-600">
                               ({rule.weight}% Risk)
                             </span>
                           </div>
-                          <div className="text-xs text-slate-600">{rule.fix_action}</div>
+                          <div className="break-words text-xs text-slate-600">{rule.fix_action}</div>
                         </div>
                       </div>
                     ))}

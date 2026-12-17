@@ -17,11 +17,11 @@ export default function KpiStrip({ result }) {
       : "text-emerald-600";
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="text-xs font-medium text-slate-500">Rejection Risk</div>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className={`text-2xl font-extrabold tabular-nums ${scoreText}`}>
+          <span className={`text-xl sm:text-2xl font-extrabold tabular-nums ${scoreText}`}>
             {risk_score}%
           </span>
           <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
@@ -36,9 +36,9 @@ export default function KpiStrip({ result }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="text-xs font-medium text-slate-500">Claim Balance Impact</div>
-        <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+        <div className="mt-1 truncate text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900">
           ₹{balance}
         </div>
         <div className={`mt-1 text-xs font-medium ${blockers > 0 ? "text-red-600" : "text-emerald-600"}`}>
@@ -46,15 +46,15 @@ export default function KpiStrip({ result }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="text-xs font-medium text-slate-500">Rule Breakdown</div>
-        <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+        <div className="mt-1 text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900">
           {summary?.passed ?? 0} / {summary?.failed ?? 0} / {summary?.warn ?? 0}
         </div>
         <div className="mt-1 text-xs text-slate-500">Pass / Fail / Warn</div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="text-xs font-medium text-slate-500">Masked Member</div>
         <div className="mt-1 truncate font-mono text-base font-bold text-slate-900">
           {masked_profile?.uan}

@@ -40,16 +40,16 @@ export default function RulesTable({ rules = [] }) {
   const visible = sorted.filter((r) => filter === "ALL" || r.status === filter);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-slate-900">6-Rule Compliance Matrix</h3>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {FILTERS.map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+              className={`min-h-[34px] shrink-0 rounded-lg border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                 filter === f
                   ? "border-blue-600 bg-blue-600 text-white"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -70,17 +70,17 @@ export default function RulesTable({ rules = [] }) {
           return (
             <div
               key={rule.rule_id}
-              className={`rounded-xl border bg-white p-4 shadow-xs transition ${meta.border}`}
+              className={`rounded-xl border bg-white p-3.5 sm:p-4 shadow-xs transition ${meta.border}`}
             >
               <button
                 type="button"
                 onClick={() => toggle(rule.rule_id)}
-                className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+                className="flex w-full items-start sm:items-center justify-between gap-3 text-left cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`h-5 w-5 shrink-0 ${meta.iconColor}`} />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
+                  <Icon className={`mt-0.5 sm:mt-0 h-5 w-5 shrink-0 ${meta.iconColor}`} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <span className="font-mono text-xs font-bold text-slate-500">
                         {rule.rule_id}
                       </span>
@@ -89,12 +89,12 @@ export default function RulesTable({ rules = [] }) {
                         {rule.status}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-600">{rule.reason}</p>
+                    <p className="mt-1 break-words text-xs text-slate-600">{rule.reason}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                  <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-700">
                     {rule.weight}%
                   </span>
                   {isOpen ? (
@@ -106,7 +106,7 @@ export default function RulesTable({ rules = [] }) {
               </button>
 
               {isOpen && (
-                <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs text-slate-700">
+                <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs text-slate-700 break-words">
                   <span className="font-semibold text-slate-900">Recommended Fix: </span>
                   {rule.fix_action}
                 </div>

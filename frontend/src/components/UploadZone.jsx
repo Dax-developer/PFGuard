@@ -50,7 +50,7 @@ export default function UploadZone({ onFileSelect, onSampleSelect, disabled }) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         onClick={() => !disabled && inputRef.current?.click()}
-        className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition ${
+        className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center transition ${
           dragging
             ? "border-blue-600 bg-blue-50"
             : "border-slate-300 bg-white hover:border-blue-500 hover:bg-slate-50/60"
@@ -70,13 +70,13 @@ export default function UploadZone({ onFileSelect, onSampleSelect, disabled }) {
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
           <FileUp className="h-6 w-6" />
         </div>
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-base sm:text-lg font-semibold text-slate-900">
           Drop your EPFO Passbook PDF here
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mx-auto mt-1 max-w-md text-xs sm:text-sm text-slate-500">
           Uploads directly to Amazon S3 via pre-signed URL • Auto-deleted within 24 hours
         </p>
-        <span className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+        <span className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm">
           Choose PDF File
         </span>
       </div>
@@ -85,7 +85,7 @@ export default function UploadZone({ onFileSelect, onSampleSelect, disabled }) {
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Or run an instant 1-Click Synthetic Demo (S3 + Lambda + DynamoDB)
         </p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {SCENARIOS.map((s) => {
             const Icon = s.icon;
             return (
@@ -94,16 +94,16 @@ export default function UploadZone({ onFileSelect, onSampleSelect, disabled }) {
                 type="button"
                 disabled={disabled}
                 onClick={() => onSampleSelect(s.id)}
-                className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition shadow-xs ${s.style} ${
+                className={`flex min-h-[60px] items-center gap-3 rounded-xl border p-3.5 text-left transition shadow-xs ${s.style} ${
                   disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
                 }`}
               >
-                <div className={`rounded-lg p-2 ${s.badge}`}>
+                <div className={`shrink-0 rounded-lg p-2 ${s.badge}`}>
                   <Icon className="h-5 w-5" />
                 </div>
-                <div>
-                  <div className="text-sm font-semibold">{s.title}</div>
-                  <div className="text-xs opacity-80">{s.subtitle}</div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">{s.title}</div>
+                  <div className="truncate text-xs opacity-80">{s.subtitle}</div>
                 </div>
               </button>
             );
