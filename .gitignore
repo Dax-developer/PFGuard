@@ -1,0 +1,25 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.csv
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Local planning / generated artifacts
+PFGuard_A_to_Z_Blueprint.pdf
+sample_pdfs/*.pdf
+.aws-sam/
+*.zip
